@@ -114,6 +114,7 @@
       border: 1px solid #ffc107;
       color: #ffc107;
       padding: 12px 24px;
+      min-height: 44px;
       border-radius: 4px;
       cursor: pointer;
       font-size: 0.875rem;
@@ -444,7 +445,7 @@
     <p class="splash-tagline">
       From the oasis cities of ancient Khorezm came the scientist who gave us the word 'algorithm.' Now, through the very logic he pioneered, discover Lazgi.
     </p>
-    <h2 class="splash-name">Al-Khwarizmi</h2>
+    <p class="splash-name">Al-Khwarizmi</p>
     <p class="splash-dates">c. 780 – 850 CE</p>
     <p class="splash-origin">Father of Algorithms • From Khorezm</p>
     <button class="splash-enter" id="btn-enter">Discover Lazgi</button>
@@ -477,7 +478,7 @@
 
     <div id="info-modal" class="modal hidden">
       <div class="modal-content">
-        <button class="modal-close" id="btn-close-modal">&times;</button>
+        <button class="modal-close" id="btn-close-modal" aria-label="Close dialog">&times;</button>
 
         <h2>Lazgi: The Dance of Khorezm</h2>
         <p>Lazgi is the ancient dance of Khorezm, a historic region in modern-day Uzbekistan. UNESCO recognized it as Intangible Cultural Heritage in 2019.</p>
@@ -511,11 +512,15 @@
 
     <div id="mode-indicator">Watch & Learn</div>
 
-    <div id="controls">
+    <nav id="controls" aria-label="Playback controls">
       <button id="btn-learn" class="active">Watch</button>
       <button id="btn-perform">Perform</button>
       <button id="btn-sound">Sound: Off</button>
-    </div>
+    </nav>
+
+    <footer style="position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 0.625rem; opacity: 0.4; z-index: 100; white-space: nowrap;">
+      Lazgi Hands - Khorezm Dance Visualization
+    </footer>
   </div>
 
   <!-- Portrait drawing animation - SVG stroke animation -->
