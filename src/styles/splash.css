@@ -1,0 +1,106 @@
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: var(--edge-top) var(--edge-right) max(16px, var(--edge-bottom)) var(--edge-left);
+  background: var(--night);
+  color: #fff;
+  text-align: center;
+  transition: opacity 0.6s ease-out;
+}
+
+#splash.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The portrait takes the height the text leaves over, so the button fits. */
+.splash-content {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(100px, 420px) auto;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(12px, 3dvh, 32px);
+}
+
+.splash-portrait {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.splash-tagline {
+  max-width: 480px;
+  margin-bottom: clamp(12px, 2.5dvh, 24px);
+  font-size: clamp(1rem, 0.85rem + 0.7vw, 1.375rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.splash-name {
+  margin-bottom: 8px;
+  color: var(--gold);
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  letter-spacing: 0.1em;
+}
+
+.splash-dates {
+  margin-bottom: 8px;
+  opacity: 0.8;
+}
+
+.splash-origin {
+  margin-bottom: clamp(16px, 4dvh, 48px);
+  color: var(--gold);
+  font-size: clamp(0.75rem, 0.65rem + 0.4vw, 0.9375rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#btn-enter {
+  padding: 14px 40px;
+  background: transparent;
+  letter-spacing: 0.15em;
+}
+
+@media (hover: hover) {
+  #btn-enter:hover {
+    background: var(--gold);
+    color: var(--night);
+  }
+}
+
+/* Phone on its side: portrait left, text right. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .splash-content {
+    grid-template: auto / minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+  }
+
+  .splash-portrait {
+    height: calc(100dvh - 32px);
+  }
+
+  .splash-tagline {
+    line-height: 1.4;
+  }
+}
+
+/* ?record: camera stays visible over the splash for screen recordings. */
+[data-record] #splash {
+  z-index: 0;
+}
+
+[data-record] #splash ~ #app {
+  z-index: 1;
+  pointer-events: none;
+}
+
+[data-record] #splash ~ #app > :not(main),
+[data-record] #splash ~ #app main > :not(#video-feed) {
+  visibility: hidden;
+}
