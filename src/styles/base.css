@@ -1,0 +1,72 @@
+:root {
+  --gold: #ffc107;
+  --gold-soft: rgb(255 193 7 / 0.2);
+  --gold-hover: rgb(255 193 7 / 0.4);
+  --night: #0a0a0a;
+  --cream: #fff8e1;
+
+  /* Page margins that also clear phone notches and home bars. */
+  --edge-top: max(16px, env(safe-area-inset-top));
+  --edge-right: max(16px, env(safe-area-inset-right));
+  --edge-bottom: max(8px, env(safe-area-inset-bottom));
+  --edge-left: max(16px, env(safe-area-inset-left));
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--night);
+  color: var(--cream);
+  font-family: system-ui, -apple-system, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+button {
+  min-height: 44px;
+  padding: 12px 24px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Touch screens keep :hover after a tap, so only style it for a mouse. */
+@media (hover: hover) {
+  button:hover {
+    background: var(--gold-hover);
+  }
+}
+
+button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--night);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
