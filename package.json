@@ -23,5 +23,8 @@
     "p5js"
   ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0"
+  }
 }

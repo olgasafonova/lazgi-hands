@@ -5,6 +5,8 @@
  * perform: the camera drives the ikat canvas; music plays if sound is on.
  */
 
+const MAX_RESTARTS = 2;
+
 export function createModes({ stage, tracker, sound, lesson, view }) {
   let mode = 'watch';
   let soundOn = false;
@@ -26,11 +28,10 @@ export function createModes({ stage, tracker, sound, lesson, view }) {
     mode = 'perform';
     view.showMode(mode);
     lesson.pause();
-    stage.start();
     syncSound();
     view.showLoading();
 
-    const error = await tracker.start().then(() => null, (err) => err);
+    const error = await Promise.all([stage.start(), tracker.start()]).then(() => null, (err) => err);
     // The visitor may have gone back to Watch while the camera was starting.
     if (mode !== 'perform') return;
     if (error) {
@@ -41,6 +42,17 @@ export function createModes({ stage, tracker, sound, lesson, view }) {
     tracker.resume();
   }
 
+  /** Tracking went silent: start it again, but not forever. */
+  function recover(stalls) {
+    tracker.reset();
+    if (stalls > MAX_RESTARTS) {
+      view.showError(new Error('Hand tracking keeps stopping.'));
+      return;
+    }
+    console.warn('Tracking went silent, starting it again.');
+    perform();
+  }
+
   function toggleSound() {
     soundOn = !soundOn;
     view.showSound(soundOn);
@@ -49,5 +61,5 @@ export function createModes({ stage, tracker, sound, lesson, view }) {
 
   const toggleMode = () => (mode === 'watch' ? perform() : watch());
 
-  return { watch, perform, toggleSound, toggleMode };
+  return { watch, perform, recover, toggleSound, toggleMode };
 }
