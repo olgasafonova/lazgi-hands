@@ -20,3 +20,9 @@ export async function startCamera(video) {
   await video.play();
   video.dataset.live = '';
 }
+
+export function stopCamera(video) {
+  video.srcObject?.getTracks().forEach((track) => track.stop());
+  video.srcObject = null;
+  delete video.dataset.live;
+}

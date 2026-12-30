@@ -12,9 +12,9 @@ Muhammad ibn Musa al-Khwarizmi (c. 780-850 CE) was born in Khorezm, an ancient c
 
 - **Watch mode** - A Lazgi performance to learn from
 - **Perform mode** - Your camera drives an ikat canvas: motifs fall from your fingertips
-- **Hand and arm tracking** via MediaPipe Holistic, running in your browser
+- **Hand and arm tracking** via MediaPipe, running in your browser, in a background thread
 - **Music** - Gulsanam Mamazoitova's Lazgi over a low drone
-- **Phones, tablets and desktops** - The camera and the tracking model load only when you press Perform
+- **Phones, tablets and desktops** - The camera starts only when you press Perform. Phones also wait until then to download the tracking models
 
 Live: https://olgasafonova.github.io/lazgi-hands/
 
@@ -46,8 +46,9 @@ Add `?record` to the address to show the camera over the splash screen while scr
 
 ## Tech Stack
 
-- **MediaPipe Holistic** - Hand and pose landmarks
-- **Canvas 2D** and **Web Audio** - Visuals and drone, no libraries
+- **MediaPipe Tasks Vision** - Hand and pose landmarks, in a web worker
+- **p5.js** - The ikat visuals
+- **Web Audio** - Drone
 - **Vite** - Development server and build
 
 ## Project Structure
@@ -65,7 +66,7 @@ lazgi-hands/
 │   ├── styles/
 │   └── assets/         # Al-Khwarizmi portrait
 ├── tests/
-├── public/assets/video # Everything here is published with the site
+├── public/assets/      # Published with the site: videos and the hand and arm models
 ├── media/              # Source video and audio, not published
 ├── design/             # Ikat studies, portraits, pose frames, not published
 └── docs/

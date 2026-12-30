@@ -1,93 +1,106 @@
-/** The canvas behind Perform mode: fading trails, motifs, skeleton. */
+/**
+ * The picture behind Perform mode: ikat below, live hands and arms on top.
+ *
+ * visualizer.js draws the ikat motifs and holds the look of the original site.
+ * ikat.js decides when and where they are shown.
+ */
 
-import { createMotifSprite } from './motif-sprite.js';
-import { Motifs } from './motifs.js';
-import { BACKGROUND, rgba } from './palette.js';
-import { createProjection } from './projection.js';
-import { chance } from './random.js';
-import { FINGERTIPS, drawArms, drawHand } from './skeleton.js';
+import { loadScript } from '../load-script.js';
+import { follow } from './follow.js';
+import { Ikat } from './ikat.js';
+import { mirror } from './mirror.js';
+import { drawArms, drawHand } from './skeleton.js';
+import { Visualizer } from './visualizer.js';
 
-const MAX_PIXEL_RATIO = 2;
-const SPAWN_CHANCE = 0.25;
-const TRAIL_FADE = 20 / 255; // share of the old picture removed per 60th of a second
-const FULL_SIZE_WIDTH = 700; // motifs shrink on screens narrower than this
-const NOTHING = { hands: [], arms: null, frame: { width: 4, height: 3 } };
+const P5 = 'https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js';
+const LOAD_ERROR = 'The ikat drawing could not be downloaded. Check your connection or ad blocker.';
+const FRAME = 1000 / 60;
+const NOTHING = { hands: [], arms: null };
+
+// Phones limit how much memory a page may use for drawing.
+const ikatDensity = (width) => (width < 1000 ? Math.min(devicePixelRatio, 2) : devicePixelRatio);
 
 export class Stage {
+  #container;
   #canvas;
   #ctx;
-  #motifs = new Motifs(createMotifSprite);
-  #view = { width: 0, height: 0 };
-  #results = NOTHING;
-  #project = null;
+  #ikat = null;
+  #running = false;
   #request = 0;
-  #lastTime = 0;
+  #tracked = NOTHING; // where the camera last saw the dancer
+  #drawn = NOTHING; // where the dancer is on screen, gliding towards #tracked
+  #lastPicture = 0;
 
-  constructor(canvas) {
-    this.#canvas = canvas;
-    this.#ctx = canvas.getContext('2d', { alpha: false });
-    new ResizeObserver(() => this.#resize()).observe(canvas);
+  constructor(container) {
+    this.#container = container;
+    this.#canvas = container.querySelector('#hands-canvas');
+    this.#ctx = this.#canvas.getContext('2d');
+    new ResizeObserver(() => this.#resize()).observe(container);
   }
 
-  start() {
-    if (this.#request) return;
-    this.#lastTime = performance.now();
+  /** Loads p5.js. Safe to call early and again after a failure. */
+  prepare() {
+    return loadScript(P5, LOAD_ERROR);
+  }
+
+  async start() {
+    this.#running = true;
+    await this.prepare();
+    if (!this.#running) return; // back to Watch while p5 was loading
+    if (!this.#ikat) this.#createIkat();
+    cancelAnimationFrame(this.#request);
+    this.#lastPicture = performance.now();
+    this.#ikat.reset(this.#lastPicture);
     this.#request = requestAnimationFrame(this.#tick);
   }
 
   stop() {
+    this.#running = false;
     cancelAnimationFrame(this.#request);
-    this.#request = 0;
-    this.#motifs.clear();
-    this.#results = NOTHING;
-    this.#paintBackground(1);
+    this.#tracked = this.#drawn = NOTHING;
+    this.#clearHands();
+    this.#ikat?.reset(performance.now());
   }
 
-  /** Takes new tracking results and lets motifs fall from the fingertips. */
   update(results) {
-    this.#results = results;
-    this.#project = createProjection(results.frame, this.#view);
-    const tips = results.hands.flatMap(({ landmarks }) => FINGERTIPS.map((index) => landmarks[index]));
-    for (const tip of tips) {
-      if (chance(SPAWN_CHANCE)) this.#motifs.spawn(this.#project(tip));
-    }
+    const { hands, arms } = mirror(results);
+    // Like the original: arms stay where they were when the camera loses them.
+    this.#tracked = { hands, arms: arms ?? this.#tracked.arms };
+  }
+
+  #createIkat() {
+    const visualizer = new Visualizer({ container: this.#container });
+    this.#ikat = new Ikat(this.#container.querySelector('#ikat-canvas'), visualizer);
+    this.#resize();
   }
 
   #tick = (time) => {
-    // After a stall (tab hidden, slow frame) move on gently instead of jumping.
-    const frames = Math.min(Math.max(time - this.#lastTime, 0) / (1000 / 60), 4);
-    this.#lastTime = time;
-    this.#motifs.advance(frames);
-    this.#draw(frames);
     this.#request = requestAnimationFrame(this.#tick);
+    const frames = Math.max(time - this.#lastPicture, 0) / FRAME;
+    this.#lastPicture = time;
+    this.#drawn = follow(this.#drawn, this.#tracked, frames);
+    this.#ikat.draw(time, this.#drawn.hands);
+    this.#drawHands();
   };
 
-  #draw(frames) {
-    const { hands, arms } = this.#results;
-    this.#paintBackground(1 - (1 - TRAIL_FADE) ** frames);
-    this.#motifs.draw(this.#ctx, this.#motifScale());
-    if (arms) drawArms(this.#ctx, arms, this.#project);
-    for (const hand of hands) drawHand(this.#ctx, hand, this.#project);
+  #drawHands() {
+    const { clientWidth: width, clientHeight: height } = this.#container;
+    const project = ({ x, y }) => [x * width, y * height];
+    this.#clearHands();
+    if (this.#drawn.arms) drawArms(this.#ctx, this.#drawn.arms, project);
+    for (const hand of this.#drawn.hands) drawHand(this.#ctx, hand, project);
   }
 
-  #motifScale() {
-    const shortSide = Math.min(this.#view.width, this.#view.height);
-    return Math.min(1, Math.max(0.6, shortSide / FULL_SIZE_WIDTH));
-  }
-
-  #paintBackground(alpha) {
-    this.#ctx.fillStyle = rgba(BACKGROUND, alpha);
-    this.#ctx.fillRect(0, 0, this.#view.width, this.#view.height);
+  #clearHands() {
+    // Set every time: a graphics restart in the browser forgets it.
+    this.#ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    this.#ctx.clearRect(0, 0, this.#container.clientWidth, this.#container.clientHeight);
   }
 
   #resize() {
-    const { clientWidth: width, clientHeight: height } = this.#canvas;
-    const ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
-    this.#view = { width, height };
-    this.#project = createProjection(this.#results.frame, this.#view);
-    this.#canvas.width = Math.round(width * ratio);
-    this.#canvas.height = Math.round(height * ratio);
-    this.#ctx.scale(ratio, ratio);
-    this.#paintBackground(1);
+    const { clientWidth: width, clientHeight: height } = this.#container;
+    this.#canvas.width = Math.round(width * devicePixelRatio);
+    this.#canvas.height = Math.round(height * devicePixelRatio);
+    this.#ikat?.resize(width, height, ikatDensity(width));
   }
 }

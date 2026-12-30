@@ -100,7 +100,6 @@
   pointer-events: none;
 }
 
-[data-record] #splash ~ #app > :not(main),
-[data-record] #splash ~ #app main > :not(#video-feed) {
+[data-record] #splash ~ #app > :not(#video-feed) {
   visibility: hidden;
 }
