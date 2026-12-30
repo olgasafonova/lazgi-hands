@@ -15,6 +15,12 @@ test('the picture is mirrored', () => {
   assert.deepEqual(project({ x: 1, y: 1 }), [0, 480]);
 });
 
+test('both edges of the camera are on screen on a tall phone', () => {
+  const project = createProjection(camera, { width: 390, height: 844 });
+  assert.equal(project({ x: 1, y: 0 })[0], 0);
+  assert.equal(project({ x: 0, y: 0 })[0], 390);
+});
+
 test('shapes are not stretched on a tall phone screen', () => {
   const project = createProjection(camera, { width: 390, height: 844 });
   const [left, top] = project({ x: 0.5, y: 0.5 });

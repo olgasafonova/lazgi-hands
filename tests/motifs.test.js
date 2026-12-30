@@ -19,7 +19,10 @@ test('motifs fade away', () => {
 
 test('the number on screen and the number of designs stay limited', () => {
   const { motifs, builtSprites } = createMotifs();
-  for (let i = 0; i < 500; i++) motifs.spawn([0, 0]);
+  for (let i = 0; i < 500; i++) {
+    motifs.prepare();
+    motifs.spawn([0, 0]);
+  }
   assert.equal(motifs.count, 80);
   assert.equal(builtSprites(), 48);
 });

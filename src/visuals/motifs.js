@@ -6,6 +6,9 @@ const MAX_ALIVE = 80;
 const MAX_SPRITES = 48;
 const GRAVITY = 0.02;
 
+/** Motifs stay solid like cloth for most of their life, then fade quickly. */
+const opacity = (life) => life / (life + 0.08 * (1 - life));
+
 export class Motifs {
   #alive = [];
   #sprites = [];
@@ -19,9 +22,15 @@ export class Motifs {
     return this.#alive.length;
   }
 
+  /** Builds one design per call until the set is full, so no picture waits for many. */
+  prepare() {
+    if (this.#sprites.length < MAX_SPRITES) this.#sprites.push(this.#createSprite());
+  }
+
   spawn([x, y]) {
+    if (this.#sprites.length === 0) this.prepare();
     this.#alive.push({
-      sprite: this.#nextSprite(),
+      sprite: this.#sprites[Math.floor(Math.random() * this.#sprites.length)],
       x: x + between(-10, 10),
       y: y + between(-10, 10),
       vx: between(-1, 1),
@@ -47,7 +56,7 @@ export class Motifs {
     for (const { sprite, x, y, life } of this.#alive) {
       const width = sprite.width * scale;
       const height = sprite.height * scale;
-      ctx.globalAlpha = life;
+      ctx.globalAlpha = opacity(life);
       ctx.drawImage(sprite.image, x - width / 2, y - height / 2, width, height);
     }
     ctx.globalAlpha = 1;
@@ -55,15 +64,5 @@ export class Motifs {
 
   clear() {
     this.#alive = [];
-  }
-
-  /** Builds new designs until the set is full, then reuses them. */
-  #nextSprite() {
-    if (this.#sprites.length < MAX_SPRITES) {
-      const sprite = this.#createSprite();
-      this.#sprites.push(sprite);
-      return sprite;
-    }
-    return this.#sprites[Math.floor(Math.random() * MAX_SPRITES)];
   }
 }

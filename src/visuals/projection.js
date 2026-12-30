@@ -1,11 +1,12 @@
 /**
  * Maps camera coordinates (0-1) to canvas pixels.
  *
- * Mirrored, so the canvas moves like a mirror. The camera frame covers the
- * canvas without stretching, so hands keep their shape on tall phone screens.
+ * Mirrored, so the canvas moves like a mirror. The camera frame is as wide as
+ * the canvas and never stretched: on a tall phone screen both hands stay in
+ * view and keep their shape, with room below for the motifs to fall.
  */
 export function createProjection(frame, view) {
-  const scale = Math.max(view.width / frame.width, view.height / frame.height);
+  const scale = view.width / frame.width;
   const width = frame.width * scale;
   const height = frame.height * scale;
   const left = (view.width - width) / 2;

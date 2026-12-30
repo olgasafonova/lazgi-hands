@@ -12,7 +12,7 @@ Muhammad ibn Musa al-Khwarizmi (c. 780-850 CE) was born in Khorezm, an ancient c
 
 - **Watch mode** - A Lazgi performance to learn from
 - **Perform mode** - Your camera drives an ikat canvas: motifs fall from your fingertips
-- **Hand and arm tracking** via MediaPipe Holistic, running in your browser
+- **Hand and arm tracking** via MediaPipe, running in your browser, in a background thread so the ikat keeps moving smoothly
 - **Music** - Gulsanam Mamazoitova's Lazgi over a low drone
 - **Phones, tablets and desktops** - The camera and the tracking model load only when you press Perform
 
@@ -46,7 +46,7 @@ Add `?record` to the address to show the camera over the splash screen while scr
 
 ## Tech Stack
 
-- **MediaPipe Holistic** - Hand and pose landmarks
+- **MediaPipe Tasks Vision** - Hand and pose landmarks, in a web worker
 - **Canvas 2D** and **Web Audio** - Visuals and drone, no libraries
 - **Vite** - Development server and build
 
